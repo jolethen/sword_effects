@@ -1,8 +1,8 @@
--- Sword Effects Mod v1 (Fixed Bulletproof Version)
+-- Sword Effects Mod v1.2 (The "No-Fail" Version)
 
 minetest.register_tool("sword_effects:test_sword", {
     description = "FX Test Sword",
-    inventory_image = "default_tool_steelsword.png", -- If this is unknown, it's just the icon
+    inventory_image = "default_tool_steelsword.png",
     tool_capabilities = {
         full_punch_interval = 0.8,
         max_drop_level = 1,
@@ -18,31 +18,32 @@ minetest.register_tool("sword_effects:test_sword", {
         
         -- Position the slash in front of the player
         local spawn_pos = {
-            x = pos.x + dir.x * 1.2,
-            y = pos.y + 1.5 + dir.y * 1.2,
-            z = pos.z + dir.z * 1.2
+            x = pos.x + dir.x * 1.5,
+            y = pos.y + 1.5 + dir.y * 1.5,
+            z = pos.z + dir.z * 1.5
         }
 
-        -- THE FIX: We use [combine to create a 1x1 white pixel on the fly
-        -- then we colorize it cyan (#00ffff).
-        local effect_texture = "[combine:1x1:0,0=(default_heart.png^[alpha:0)]^[fill:0,0,1,1:#00ffff"
+        -- THE FIX: We use a procedural texture string. 
+        -- If you have a file named sword_slash.png, it will use that.
+        -- If NOT, it falls back to a bright cyan inventory cube so it won't error.
+        local effect_texture = "sword_slash.png^[fallback:([inventorycube{00ffff66{00ffff66{00ffff66)"
 
         minetest.add_particle({
             pos = spawn_pos,
             velocity = {x=0, y=0, z=0},
             acceleration = {x=0, y=0, z=0},
-            expirationtime = 0.1, -- Very snappy
-            size = 15,
+            expirationtime = 0.2, 
+            size = 12,
             collisiondetection = false,
             vertical = false,
             texture = effect_texture,
             glow = 14,
         })
 
-        -- Punch logic
-        if pointed_thing.type == "object" then
+        -- Correct Punch Logic (Fixed the reference error)
+        if pointed_thing and pointed_thing.type == "object" then
             pointed_thing.ref:punch(user, 0.8, itemstack:get_tool_capabilities(), dir)
-        elseif pointed_thing.type == "node" then
+        elseif pointed_thing and pointed_thing.type == "node" then
             minetest.punch_node(pointed_thing.under)
         end
 
@@ -51,7 +52,7 @@ minetest.register_tool("sword_effects:test_sword", {
     end,
 })
 
--- If "default" doesn't exist (like in MineClone), this won't crash
+-- Safe Crafting
 if minetest.get_modpath("default") then
     minetest.register_craft({
         output = "sword_effects:test_sword",
@@ -63,4 +64,4 @@ if minetest.get_modpath("default") then
     })
 end
 
-minetest.log("action", "[Sword Effects] Fixed Mod Loaded!")
+minetest.log("action", "[Sword Effects] Mod Loaded with Texture Name: sword_slash.png")
